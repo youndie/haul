@@ -36,13 +36,14 @@ class StaticFrameTest {
     /**
      * Anything else the page waited for — a stylesheet, a font face, an image — would be a round trip before the
      * frame. The fonts' preloads (B-150) and the tab's icon (B-152) are not waited for: the preloads only start the
-     * files' transfer, and the browser paints without the icon.
+     * files' transfer, and the browser paints without the icon. `webkit-tail-call-fix.js` (WebKit bug 329421, the
+     * white page on iOS 27.2.x) sits right before the loader, after the frame, so it delays the bundle, not the frame.
      */
     @Test
-    fun `the page asks for nothing but the bundle's loader, the fonts' preloads and its icon`() {
+    fun `the page asks for nothing but the bundle's loader, its webkit workaround, the fonts' preloads and its icon`() {
         val fetched = Regex("""\b(?:src|href)\s*=\s*"([^"]*)"""").findAll(page).map { it.groupValues[1] }.toList()
         val fonts = fetched.filter { it.startsWith(FONT_PATH) }
-        assertEquals(listOf("/", ICON) + fonts + "composeApp.js", fetched)
+        assertEquals(listOf("/", ICON) + fonts + "webkit-tail-call-fix.js" + "composeApp.js", fetched)
         assertEquals(
             FONT_FILES.size + 1,
             Regex("<link").findAll(page).count(),
