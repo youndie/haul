@@ -3,9 +3,10 @@
   "description": [
     "The portfolio's configuration, extended by name rather than copied: the Monday batch, the labels, the kotlin / kotlinx / sborka / ci-actions groups and the stack held until Kotlin 2.5.20 (Kotlin 2.4, KSP 2.3, Compose 1.12, Gradle 9.8) live in `github>youndie/sborka`. It replaces Renovate's onboarding `config:recommended`, which would have offered Compose 1.13 and the Gradle after 9.8 that the rest of the portfolio holds back.",
     "`automerge-harness` is extended second, with one exception written below. The reason this file used to give for leaving it out still holds and is now what the exception is for: `stand.yaml` — the one that publishes the stand's images — runs only on a `v*` tag, and `docker/login-action` is used there and by no pull request, so a harness major of it would merge itself green and fail at the next release. That action waits for a person; every other action and the Gradle wrapper are exercised by `check.yaml` on every `pull_request` (the docs gate, gradle, the image, the chart and the e2e) and merge themselves on green. Re-checked 2026-11-25.",
-    "Nothing repository-specific is added: the images the chart names (PostgreSQL, shildik, the bootstrap's Python) are offered like any other dependency and read by a person."
+    "Nothing repository-specific is added: the images the chart names (PostgreSQL, shildik, the bootstrap's Python) are offered like any other dependency and read by a person.",
+    "sborka's `automerge-own` is extended third (2026-12-03), so non-major bumps of the portfolio's own artefacts (`io.github.youndie.*`) merge themselves on green, the way the harness does. Both of its preconditions were checked on `main` that day: a pull request runs the build, and a merge to `main` deploys nothing by itself. A rule below the extends that names one of these artefacts still wins."
   ],
-  "extends": ["github>youndie/sborka", "github>youndie/sborka:automerge-harness"],
+  "extends": ["github>youndie/sborka", "github>youndie/sborka:automerge-harness", "github>youndie/sborka:automerge-own"],
   "packageRules": [
     {
       "description": [
