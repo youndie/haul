@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -108,6 +109,10 @@ internal fun OverlayHost(content: @Composable () -> Unit) {
 }
 
 /** [OverlayHost]'s layers: the page, what opened over it, the notices over all of it. */
+@Suppress(
+    "ktlint:compose:content-slot-reused",
+    "content is called once; the other calls are each overlay's and notice's own content, not this slot",
+)
 @Composable
 private fun Layered(
     overlays: Overlays,
@@ -168,7 +173,7 @@ internal fun NoticeOverPage(content: @Composable () -> Unit) {
 /** [content] in [layer] while this is composed, with the composition locals of the place it is called from. */
 @Composable
 private fun Raised(
-    layer: MutableList<Overlay>,
+    layer: SnapshotStateList<Overlay>,
     modal: Boolean = false,
     content: @Composable () -> Unit,
 ) {

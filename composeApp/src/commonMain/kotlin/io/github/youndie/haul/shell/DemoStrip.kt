@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -109,12 +110,14 @@ public fun DemoStripped(
     content: @Composable () -> Unit,
 ) {
     val strip = remember(transport, memory) { DemoStrip(transport, memory) }
+    // One storefront whichever branch draws it: a hood arriving or leaving moves it rather than starting it over.
+    val storefront = remember(content) { movableContentOf(content) }
     CompositionLocalProvider(LocalDemoStrip provides strip, LocalUnderTheHood provides hood) {
         if (hood == null) {
-            content()
+            storefront()
         } else {
             Box(Modifier.fillMaxSize()) {
-                content()
+                storefront()
                 HoodFlashes(hood)
                 val label = strip.note?.hood
                 if (hood.open && label != null && !strip.closed) UnderTheHoodPanel(hood, label)
