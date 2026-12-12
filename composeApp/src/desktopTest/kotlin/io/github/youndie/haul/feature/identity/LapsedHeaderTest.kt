@@ -165,7 +165,7 @@ class LapsedHeaderTest {
         val refreshedWith = CopyOnWriteArrayList<String>()
 
         override suspend fun signIn(settings: suspend () -> SignInSettings): Tokens =
-            Tokens("access-new", "refresh-new").also { settings() }
+            Tokens("access-new", "refresh-new").also { val _ = settings() }
 
         override suspend fun refresh(
             settings: SignInSettings,

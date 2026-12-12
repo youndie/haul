@@ -660,9 +660,10 @@ public fun PaginationView(
     val scope = rememberCoroutineScope()
     val more =
         @Composable { m: Modifier ->
-            pagination.moreLabel?.let {
+            val label = pagination.moreLabel
+            if (label != null) {
                 HaulButton(
-                    it,
+                    label,
                     m,
                     height = 60.dp,
                     radius = 16.dp,

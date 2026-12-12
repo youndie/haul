@@ -25,8 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,12 +55,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
@@ -470,8 +466,8 @@ private fun PriceInput(
             singleLine = true,
             cursorBrush = SolidColor(HaulColors.primary),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { onConfirm() }),
-            visualTransformation = DOLLARS,
+            onKeyboardAction = { onConfirm() },
+            outputTransformation = DOLLARS,
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
@@ -512,21 +508,7 @@ private fun PriceBox(
 }
 
 /** A bound is typed as digits and drawn as dollars: «80» reads «$80»; an empty field stays empty. */
-private val DOLLARS =
-    VisualTransformation { text ->
-        if (text.isEmpty()) {
-            TransformedText(text, OffsetMapping.Identity)
-        } else {
-            TransformedText(
-                AnnotatedString("$") + text,
-                object : OffsetMapping {
-                    override fun originalToTransformed(offset: Int): Int = offset + 1
-
-                    override fun transformedToOriginal(offset: Int): Int = (offset - 1).coerceIn(0, text.length)
-                },
-            )
-        }
-    }
+private val DOLLARS = OutputTransformation { if (length > 0) replace(0, 0, "$") }
 
 /** Six digits: a bound past $999,999 is no bound the store's prices reach. */
 private const val MAX_DIGITS = 6

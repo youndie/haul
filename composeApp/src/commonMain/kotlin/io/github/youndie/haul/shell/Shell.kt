@@ -21,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1336,6 +1338,8 @@ public fun SavedError(
 @Composable
 private fun AccountPageLoading(main: @Composable (Modifier) -> Unit) {
     val compact = LocalHaulCompact.current
+    // The placeholders move with the layout instead of starting over when the window crosses the phone width.
+    val placeholders = remember(main) { movableContentOf(main) }
     Column(Modifier.fillMaxWidth()) {
         PendingHeader()
         if (compact) {
@@ -1346,7 +1350,7 @@ private fun AccountPageLoading(main: @Composable (Modifier) -> Unit) {
                         listOf(100, 80, 80).forEach { Skeleton(Modifier.size(it.dp, 44.dp), 22.dp) }
                     }
                 }
-                main(Modifier.fillMaxWidth())
+                placeholders(Modifier.fillMaxWidth())
             }
         } else {
             Row(Modifier.padding(start = 48.dp, end = 48.dp, top = 40.dp, bottom = 96.dp)) {
@@ -1362,7 +1366,7 @@ private fun AccountPageLoading(main: @Composable (Modifier) -> Unit) {
                     }
                 }
                 Spacer(Modifier.width(48.dp))
-                main(Modifier.weight(1f))
+                placeholders(Modifier.weight(1f))
             }
         }
     }

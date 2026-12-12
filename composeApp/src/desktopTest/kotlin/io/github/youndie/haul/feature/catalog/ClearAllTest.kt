@@ -63,7 +63,7 @@ class ClearAllTest {
                     }
                 }
                 assertEquals(drawn, clearAlls(), "${chips.size} applied")
-                onAllNodes(hasText("${chips.size} applied")).fetchSemanticsNodes().single()
+                val _ = onAllNodes(hasText("${chips.size} applied")).fetchSemanticsNodes().single()
             }
         }
     }

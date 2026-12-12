@@ -151,11 +151,12 @@ internal class ExposedPaymentSimulator(
         refund: Refund,
     ): RefundOutcome =
         tx {
-            PaymentAuthorisationsTable
-                .selectAll()
-                .where { PaymentAuthorisationsTable.orderId eq refund.orderId }
-                .forUpdate()
-                .toList()
+            val _ =
+                PaymentAuthorisationsTable
+                    .selectAll()
+                    .where { PaymentAuthorisationsTable.orderId eq refund.orderId }
+                    .forUpdate()
+                    .toList()
             val earlier =
                 PaymentRefundsTable
                     .selectAll()

@@ -204,7 +204,7 @@ class WidthsTest {
 
     private fun SemanticsNode.layout(): TextLayoutResult? {
         val results = mutableListOf<TextLayoutResult>()
-        config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        val _ = config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
         return results.firstOrNull()
     }
 

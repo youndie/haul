@@ -83,7 +83,7 @@ class BlankPressTest {
 
     /** The page scrolled to its foot, and a double press's time later, so the next press counts as a first. */
     private fun ComposeUiTest.toTheFoot(): Float {
-        onNodeWithTag(PAGE_SCROLL_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 100_000f) }
+        onNodeWithTag(PAGE_SCROLL_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, 100_000f) }
         waitForIdle()
         mainClock.advanceTimeBy(1_000)
         return scrolled()

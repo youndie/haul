@@ -51,6 +51,9 @@ kotlin {
             // The browser's sign-in: the code flow with PKCE in a popup, against shildik (research
             // risk 2, decided in B-12). Only the shipped target needs it; the desktop one draws.
             implementation(libs.oidc.appsupport)
+            // The type of a defaulted parameter of the flow factory; Kotlin 2.5 refuses a call whose default
+            // it cannot see.
+            implementation(libs.oidc.preferences)
             // The browser's fetch, for the photos' and the storefront's Ktor client.
             implementation(libs.ktor.client.js)
         }
@@ -63,6 +66,7 @@ kotlin {
             // The desktop's sign-in (B-178): the same library's JVM flow — the system's browser, the code caught on a
             // loopback port — against the same realm and client as the browser's.
             implementation(libs.oidc.appsupport)
+            implementation(libs.oidc.preferences)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

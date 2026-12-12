@@ -90,6 +90,10 @@ public const val PLACEHOLDER_TAG: String = "photo-placeholder"
  * draws dark, with rounded corners and a little of the tile showing through, so a bright photograph sits in the page
  * rather than glaring out of it.
  */
+@Suppress(
+    "ktlint:compose:content-slot-reused",
+    "a matted photo draws the placeholder twice at once — behind it and as its loading state — which movable content cannot",
+)
 @Composable
 internal fun PhotoOrPlaceholder(
     url: String?,

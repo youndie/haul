@@ -288,7 +288,7 @@ class DemoShopperTest {
 
         override suspend fun signIn(settings: suspend () -> SignInSettings): Tokens {
             signIns += 1
-            settings()
+            val _ = settings()
             return Tokens("access-popup", null)
         }
 

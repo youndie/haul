@@ -83,11 +83,12 @@ internal class ExposedPointsLedger(
         tx {
             // The customer's row locked for the transaction: a second redemption waits for this one, then
             // reads the balance it left.
-            CustomersTable
-                .selectAll()
-                .where { CustomersTable.id eq movement.customerId }
-                .forUpdate()
-                .toList()
+            val _ =
+                CustomersTable
+                    .selectAll()
+                    .where { CustomersTable.id eq movement.customerId }
+                    .forUpdate()
+                    .toList()
             when {
                 PointsEntriesTable.selectAll().where { PointsEntriesTable.key eq movement.key }.any() -> true
                 sumOf(movement.customerId) + movement.points < 0 -> false

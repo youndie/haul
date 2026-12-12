@@ -90,7 +90,7 @@ internal class RoundRobinFront(
                 if (e !is UpstreamGone && e !is IOException) throw e
                 down(upstream)
                 cut += Cut("${exchange.requestMethod} $path", upstream, resendable(exchange))
-                runCatching { exchange.sendResponseHeaders(BAD_GATEWAY, -1) }
+                val _ = runCatching { exchange.sendResponseHeaders(BAD_GATEWAY, -1) }
             } finally {
                 if (placement) counter.decrementAndGet()
             }
@@ -141,14 +141,15 @@ internal class RoundRobinFront(
                 val buffer = ByteArray(BUFFER)
                 // Until either side ends it: the replica, or the page that stopped listening. Neither is a cut — a live
                 // page reconnects by itself — and the answer has begun, so nothing else can be said.
-                runCatching {
-                    while (true) {
-                        val read = upstream.read(buffer)
-                        if (read < 0) break
-                        exchange.responseBody.write(buffer, 0, read)
-                        exchange.responseBody.flush()
+                val _ =
+                    runCatching {
+                        while (true) {
+                            val read = upstream.read(buffer)
+                            if (read < 0) break
+                            exchange.responseBody.write(buffer, 0, read)
+                            exchange.responseBody.flush()
+                        }
                     }
-                }
             } else {
                 val bytes =
                     try {
@@ -157,13 +158,14 @@ internal class RoundRobinFront(
                         throw UpstreamGone(e)
                     }
                 // A client that stopped waiting is its own business, not the replica's.
-                runCatching {
-                    exchange.sendResponseHeaders(
-                        response.statusCode(),
-                        if (bytes.isEmpty()) -1 else bytes.size.toLong(),
-                    )
-                    if (bytes.isNotEmpty()) exchange.responseBody.write(bytes)
-                }
+                val _ =
+                    runCatching {
+                        exchange.sendResponseHeaders(
+                            response.statusCode(),
+                            if (bytes.isEmpty()) -1 else bytes.size.toLong(),
+                        )
+                        if (bytes.isNotEmpty()) exchange.responseBody.write(bytes)
+                    }
             }
         }
     }

@@ -73,7 +73,7 @@ class ProductPageLayoutTest {
     private fun ComposeUiTest.layoutOf(text: String): TextLayoutResult {
         val results = mutableListOf<TextLayoutResult>()
         val node = onNodeWithText(text).fetchSemanticsNode()
-        node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
+        val _ = node.config[SemanticsActions.GetTextLayoutResult].action!!(results)
         return results.single()
     }
 
