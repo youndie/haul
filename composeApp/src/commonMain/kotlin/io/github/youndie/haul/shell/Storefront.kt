@@ -19,6 +19,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -652,6 +653,8 @@ private fun Scrolled(
     drawn: Boolean = true,
     content: @Composable () -> Unit,
 ) {
+    // The same page under the strip or without it: the strip coming or going moves the page, not rebuilds it.
+    val page = remember(content) { movableContentOf(content) }
     Box(Modifier.testTag(PAGE_SCROLL_TAG).fillMaxSize().verticalScroll(scroll)) {
         val tabs = remember(scroll) { TabsInView() }
         CompositionLocalProvider(
@@ -661,11 +664,11 @@ private fun Scrolled(
             Selectable {
                 // The demo strip above the page, in the storefront only (B-160); a page drawn without it is as before.
                 if (LocalDemoStrip.current == null) {
-                    content()
+                    page()
                 } else {
                     Column(Modifier.fillMaxWidth()) {
                         DemoStripAbove(drawn)
-                        content()
+                        page()
                     }
                 }
             }
@@ -828,7 +831,7 @@ private fun Shown(
 )
 private suspend fun HaulCommands.answered(send: suspend HaulCommands.() -> HaulResponse): Boolean =
     try {
-        send()
+        val _ = send()
         true
     } catch (cancelled: CancellationException) {
         throw cancelled
