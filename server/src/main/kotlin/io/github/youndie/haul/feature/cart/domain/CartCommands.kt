@@ -108,14 +108,20 @@ internal class CartCommands(
         if (code.isEmpty()) throw CartError.Invalid("code", "Type a promo code")
         val cart = carts.cart(owner)
         when (cart.promoCode) {
-            code -> return
+            code -> {
+                return
+            }
 
-            null -> Unit
+            null -> {
+                // No code yet: go on and apply this one.
+            }
 
-            else -> throw CartError.Promo(
-                ErrorCode.PromoAlreadyApplied,
-                "Only one code per order: remove ${cart.promoCode} first",
-            )
+            else -> {
+                throw CartError.Promo(
+                    ErrorCode.PromoAlreadyApplied,
+                    "Only one code per order: remove ${cart.promoCode} first",
+                )
+            }
         }
         val promo = carts.promo(code) ?: refuse(owner, code, ErrorCode.PromoNotFound)
         val now = clock.now().toOffsetDateTime()

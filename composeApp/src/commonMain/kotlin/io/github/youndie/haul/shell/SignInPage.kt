@@ -176,8 +176,14 @@ internal fun SignInPage(
             // Signed in: on to `next`; a popup closed: the page stays as it is; blocked: told by the shell.
             signing.actions(address, redraw = { navigator.redirect(next) }, cancelled = {}, open = navigator::redirect)
         }
-    val popup = { scope.launch { actions.handle(NavigateAction(address.value)) } }
-    val demo = { deeplink: String -> scope.launch { actions.handle(NavigateAction(deeplink)) } }
+
+    fun popup() {
+        scope.launch { actions.handle(NavigateAction(address.value)) }
+    }
+
+    fun demo(deeplink: String) {
+        scope.launch { actions.handle(NavigateAction(deeplink)) }
+    }
 
     fun here() {
         scope.launch {
