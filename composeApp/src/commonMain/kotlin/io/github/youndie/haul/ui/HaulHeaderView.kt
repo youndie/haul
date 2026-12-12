@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -813,7 +812,7 @@ private fun EditableQuery(
         singleLine = true,
         cursorBrush = SolidColor(HaulColors.primary),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { input.submit() }),
+        onKeyboardAction = { input.submit() },
         decorationBox = { inner ->
             Box(contentAlignment = Alignment.CenterStart) {
                 if (input.text.text.isEmpty()) {
