@@ -87,7 +87,7 @@ class OfflineSignInTest {
     private val provider =
         object : SignInFlow {
             override suspend fun signIn(settings: suspend () -> SignInSettings): Tokens {
-                settings()
+                val _ = settings()
                 signIns += 1
                 return Tokens("access-1", "refresh-1")
             }

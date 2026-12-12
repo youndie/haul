@@ -3,6 +3,7 @@ package io.github.youndie.haul
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -175,7 +176,7 @@ class NamedPressesTest {
     @Test
     fun `a field with no name is reported`() =
         runDesktopComposeUiTest(PHONE, 400) {
-            setContent { Fixture(compact = true) { BasicTextField("typed", {}) } }
+            setContent { Fixture(compact = true) { BasicTextField(rememberTextFieldState("typed")) } }
             assertEquals(1, unnamed().size)
         }
 

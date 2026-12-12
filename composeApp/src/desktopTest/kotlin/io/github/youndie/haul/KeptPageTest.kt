@@ -99,7 +99,7 @@ class KeptPageTest {
         onNodeWithTag(PAGE_SCROLL_TAG).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
 
     private fun ComposeUiTest.scrollBy(pixels: Float) {
-        onNodeWithTag(PAGE_SCROLL_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, pixels) }
+        onNodeWithTag(PAGE_SCROLL_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, pixels) }
         waitForIdle()
     }
 

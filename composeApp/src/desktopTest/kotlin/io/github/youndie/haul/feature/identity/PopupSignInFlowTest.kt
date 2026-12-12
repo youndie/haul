@@ -264,7 +264,7 @@ class PopupSignInFlowTest {
         private var waiting: Continuation<Tokens>? = null
 
         override suspend fun signIn(settings: suspend () -> SignInSettings): Tokens {
-            settings()
+            val _ = settings()
             started++
             return suspendCoroutine { waiting = it }
         }

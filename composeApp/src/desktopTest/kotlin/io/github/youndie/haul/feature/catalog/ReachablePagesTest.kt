@@ -121,7 +121,7 @@ class ReachablePagesTest {
             serve(MORE, 7..8)
             storefront()
             waitForText(card(7, 0))
-            onNodeWithTag(PAGE_SCROLL_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, SCROLL) }
+            onNodeWithTag(PAGE_SCROLL_TAG).performSemanticsAction(SemanticsActions.ScrollBy) { val _ = it(0f, SCROLL) }
             waitForIdle()
             val before = scrolled()
 

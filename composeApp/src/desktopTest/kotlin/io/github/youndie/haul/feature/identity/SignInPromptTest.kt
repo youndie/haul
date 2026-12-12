@@ -308,7 +308,7 @@ class SignInPromptTest {
 
         override suspend fun signIn(settings: suspend () -> SignInSettings): Tokens =
             Tokens("access-new", "refresh-new").also {
-                settings()
+                val _ = settings()
             }
 
         override suspend fun refresh(

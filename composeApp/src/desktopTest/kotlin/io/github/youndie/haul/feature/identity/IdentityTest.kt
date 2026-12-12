@@ -113,7 +113,7 @@ class IdentityTest {
         var renewed: Tokens? = Tokens("access-2", "refresh-2")
         val refreshedWith = mutableListOf<String>()
 
-        override suspend fun signIn(settings: suspend () -> SignInSettings): Tokens = next.also { settings() }
+        override suspend fun signIn(settings: suspend () -> SignInSettings): Tokens = next.also { val _ = settings() }
 
         override suspend fun refresh(
             settings: SignInSettings,
