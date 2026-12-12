@@ -104,6 +104,7 @@ petich-postgres = { module = "io.github.youndie.petich:petich-postgres", version
 petich-idempotency = { module = "io.github.youndie.petich:petich-idempotency", version.ref = "petich" }
 vojak-jdbc = { module = "io.github.youndie.vojak:vojak-jdbc", version.ref = "vojak" }
 oidc-appsupport = { module = "io.github.kalinjul.kotlin.multiplatform:oidc-appsupport", version.ref = "oidc" }
+oidc-preferences = { module = "io.github.kalinjul.kotlin.multiplatform:oidc-preferences", version.ref = "oidc" }
 
 [plugins]
 sborkaJvm = { id = "io.github.youndie.sborka.jvm", version.ref = "sborka" }
