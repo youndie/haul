@@ -26,12 +26,11 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.measureTimedValue
 
 /**
- * B-184: a database whose address stops answering — a network partition, packets dropped rather than refused — is an
- * outage like a stopped one. The driver is told how long a connection may take to open, so a new connection fails
- * inside the pool's wait, with a cause, and [io.github.youndie.haul.db.FailFastDataSource] opens its window: a page
- * answers `503` within B-127's bound, and the next at once. Before, the driver waited on a silent address without an
- * end: the pool's creator hung, its timeouts carried no cause, every page waited out all of Exposed's tries, and a
- * server started against such an address never finished starting.
+ * B-184: a database whose address takes the connection and never answers — a network partition, packets dropped rather
+ * than refused. A server started against one fails at its first connection within seconds: the driver is told how
+ * long a connection may take to open, where before it waited on the silent address for good and the server never
+ * finished starting. And a partition after the start is an outage like a stopped database: a page answers `503`
+ * within B-127's bound and the next at once — which held before this item too, and nothing tested.
  */
 class SilentDatabaseTest {
     @Test

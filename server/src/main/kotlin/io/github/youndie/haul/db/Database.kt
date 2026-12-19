@@ -43,12 +43,11 @@ internal data class DatabaseConfig(
 
         /**
          * How long the driver may take to open a connection — the socket, the start-up, the password — before it gives
-         * up with `08001` (B-184). Under [CONNECTION_TIMEOUT], so a database that takes the connection and never
-         * answers (a partition) fails the attempt inside the pool's wait, as its cause: what makes [FailFastDataSource]
-         * take a silent database for an outage. The driver's own default is no limit at all, and Hikari's login timeout
-         * never reaches it — Hikari sets it on `DriverManager`, which the driver does not read while its own
-         * `loginTimeout` property is there, `0` by default. Before, a page in a partition waited out all of Exposed's
-         * tries, and a server started against a silent address never finished starting.
+         * up with `08001` (B-184). Under [CONNECTION_TIMEOUT], so an attempt on a database that takes the connection
+         * and never answers fails inside the pool's wait, as its cause. The driver's own default is no limit at all
+         * (`loginTimeout` `0`), and the login timeout Hikari derives from its wait does not reach it: before, a server
+         * started against a silent address never finished starting — Hikari's first connection, made as the pool is
+         * built, waited on it for good.
          */
         val LOGIN_TIMEOUT: Duration = 1.seconds
 

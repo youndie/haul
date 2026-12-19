@@ -39,6 +39,7 @@ A stage is a field on the item, not a directory.
 | `stage-13-web-habits` | Web habits | what a browser's page does and the canvas did not: words that select and copy, the right button's menu (B-154) |
 | `stage-14-motion` | Motion | the page moves where the canvas is still — arrival, hover, press, opening, loading — and rests exactly as the canvas draws it (B-158) |
 | `stage-15-showcase` | Showcase | the stand shows the stack it is built on: it says it is a demo, a visitor reaches the money half, the machinery is visible, the numbers are measured (B-159…B-181) |
+| `stage-16-mutation` | Mutation trial | what running a mutation tool (kaputt) over the server found wrong in the build and the tests (B-182…) |
 
 ## Marks
 
@@ -52,7 +53,7 @@ A stage is a field on the item, not a directory.
 |---|---|---|---|---|
 | [B-156](docs/backlog/B-156-walk-the-selection-on-a-phone.md) `[ ]` | chore: walk the selection and its toolbar on a phone | P3 | S | B-155 |
 
-## Closed (180)
+## Closed (181)
 
 **Skeleton**
 
@@ -278,6 +279,10 @@ A stage is a field on the item, not a directory.
 - [B-179](docs/backlog/B-179-a-blank-press-keeps-the-scroll.md) `[x]` - fix: a press on blank page space keeps the scroll where it is
 - [B-180](docs/backlog/B-180-a-dark-theme.md) `[x]` - feat: a dark theme for the whole store
 - [B-181](docs/backlog/B-181-vector-pictures.md) `[x]` - feat: pictures drawn as vectors, sharp at any size, with dark versions
+
+**Mutation trial**
+
+- [B-184](docs/backlog/B-184-a-database-that-never-answers.md) `[x]` - fix(server): a database that never answers fails the start within seconds
 
 <!-- END INDEX -->
 
