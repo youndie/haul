@@ -53,7 +53,7 @@ A stage is a field on the item, not a directory.
 |---|---|---|---|---|
 | [B-156](docs/backlog/B-156-walk-the-selection-on-a-phone.md) `[ ]` | chore: walk the selection and its toolbar on a phone | P3 | S | B-155 |
 
-## Closed (182)
+## Closed (183)
 
 **Skeleton**
 
