@@ -28,12 +28,26 @@ class ClassNamesTest {
 
     /** Every class file under the root package in the directory or jar [anchor] was loaded from. */
     private fun classNames(anchor: Class<*>): List<String> {
-        val location = File(anchor.protectionDomain.codeSource.location.toURI())
+        val location =
+            File(
+                anchor.protectionDomain.codeSource.location
+                    .toURI(),
+            )
         val paths =
             if (location.isDirectory) {
-                location.walkTopDown().filter { it.isFile }.map { it.relativeTo(location).invariantSeparatorsPath }.toList()
+                location
+                    .walkTopDown()
+                    .filter { it.isFile }
+                    .map { it.relativeTo(location).invariantSeparatorsPath }
+                    .toList()
             } else {
-                ZipFile(location).use { zip -> zip.entries().asSequence().map { it.name }.toList() }
+                ZipFile(location).use { zip ->
+                    zip
+                        .entries()
+                        .asSequence()
+                        .map { it.name }
+                        .toList()
+                }
             }
         return paths.filter { it.startsWith(ROOT) && it.endsWith(".class") }
     }
