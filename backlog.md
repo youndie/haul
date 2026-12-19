@@ -53,7 +53,7 @@ A stage is a field on the item, not a directory.
 |---|---|---|---|---|
 | [B-156](docs/backlog/B-156-walk-the-selection-on-a-phone.md) `[ ]` | chore: walk the selection and its toolbar on a phone | P3 | S | B-155 |
 
-## Closed (183)
+## Closed (184)
 
 **Skeleton**
 
@@ -285,6 +285,7 @@ A stage is a field on the item, not a directory.
 - [B-182](docs/backlog/B-182-class-names-that-differ-only-in-case.md) `[x]` - fix(server): no two classes whose names differ only in case
 - [B-183](docs/backlog/B-183-the-outage-test-on-every-host.md) `[x]` - test(server): the outage test fails the database the same way on every host
 - [B-184](docs/backlog/B-184-a-database-that-never-answers.md) `[x]` - fix(server): a database that never answers fails the start within seconds
+- [B-185](docs/backlog/B-185-the-live-feed-bound-on-a-slow-host.md) `[x]` - test(server): the live feed's read bound counts from the moves' own span
 
 <!-- END INDEX -->
 
