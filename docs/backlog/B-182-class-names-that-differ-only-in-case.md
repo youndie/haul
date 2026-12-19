@@ -26,6 +26,6 @@ mutation tool kaputt on the server on a Mac.
 
 - AC: compiled on a Mac, `server/build/classes` holds both `StackNumbers$StartupQuestion` and
   `StackNumbers$StartupRuns`; `ClassNamesTest` is red on Linux with the old names and green with the new; the
-  server's whole suite is green on Linux.
+  server's suite is green in CI.
 - Anchors: `server/src/main/kotlin/io/github/youndie/haul/feature/about/domain/StackNumbers.kt`,
   `server/src/test/kotlin/io/github/youndie/haul/ClassNamesTest.kt`.
