@@ -20,14 +20,14 @@ internal data class StackNumbers(
     /** The commit the measured image was built from. */
     val commit: String,
     val rq: Questions,
-    val startup: Startup,
+    val startup: StartupRuns,
     /** The load block's campaigns by their number, `"1"` first: each a run of the whole block, as `raw/load-<n>/`. */
     val load: Map<String, Campaign>,
 ) {
     @Serializable
     data class Questions(
-        val rq1a: StartUp,
-        val rq1b: StartUp,
+        val rq1a: StartupQuestion,
+        val rq1b: StartupQuestion,
     )
 
     /** One run of the load block: RQ2-RQ4 with the box's load beside them. */
@@ -40,7 +40,7 @@ internal data class StackNumbers(
 
     /** One start-up question: the medians of each arm and the paired difference, in milliseconds. */
     @Serializable
-    data class StartUp(
+    data class StartupQuestion(
         val verdict: String,
         @SerialName("aot_median_ms") val aotMedianMs: Int,
         @SerialName("no_aot_median_ms") val noAotMedianMs: Int,
@@ -49,8 +49,9 @@ internal data class StackNumbers(
         @SerialName("saved_share") val savedShare: Double,
     )
 
+    /** The start-up block beside its questions: its rounds, and the empty arm's median `docker run`, in milliseconds. */
     @Serializable
-    data class Startup(
+    data class StartupRuns(
         val rounds: Int,
         @SerialName("docker_run_ms") val dockerRunMs: Int,
     )
