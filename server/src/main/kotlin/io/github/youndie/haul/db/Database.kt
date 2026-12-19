@@ -15,8 +15,8 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * [connectionTimeout] is how long a caller waits for a connection before it is told there is none (B-127).
  * Hikari's default is 30 s, and with the database stopped a page paid it on each of Exposed's three attempts:
- * 97 s before its `503`. Two seconds is far above what a healthy pool in the same cluster takes, and it also
- * bounds how long opening a new connection may take (Hikari's login timeout follows it). The start is not what
+ * 97 s before its `503`. Two seconds is far above what a healthy pool in the same cluster takes. Opening a new
+ * connection is bounded by the driver's own [LOGIN_TIMEOUT], under it (B-184). The start is not what
  * waits for a database that comes up later: the chart's init container does (B-27), and a server started without
  * one still exits at its first connection, as before.
  */
@@ -40,6 +40,23 @@ internal data class DatabaseConfig(
          * [CONNECTION_TIMEOUT]: Hikari's default, 5 s, would outlast it.
          */
         val VALIDATION_TIMEOUT: Duration = 1.seconds
+
+        /**
+         * How long the driver may take to open a connection — the socket, the start-up, the password — before it gives
+         * up with `08001` (B-184). Under [CONNECTION_TIMEOUT], so a database that takes the connection and never
+         * answers (a partition) fails the attempt inside the pool's wait, as its cause: what makes [FailFastDataSource]
+         * take a silent database for an outage. The driver's own default is no limit at all, and Hikari's login timeout
+         * never reaches it — Hikari sets it on `DriverManager`, which the driver does not read while its own
+         * `loginTimeout` property is there, `0` by default. Before, a page in a partition waited out all of Exposed's
+         * tries, and a server started against a silent address never finished starting.
+         */
+        val LOGIN_TIMEOUT: Duration = 1.seconds
+
+        /** The driver's own bounds on opening a connection, as [LOGIN_TIMEOUT] sets them, in its whole seconds. */
+        fun driverTimeouts(): Map<String, String> =
+            LOGIN_TIMEOUT.inWholeSeconds.toString().let { seconds ->
+                mapOf("loginTimeout" to seconds, "connectTimeout" to seconds)
+            }
     }
 }
 
@@ -57,7 +74,10 @@ internal object Databases {
                         DriverDataSource(
                             config.url,
                             "org.postgresql.Driver",
-                            Properties().apply { setProperty("ApplicationName", config.applicationName) },
+                            Properties().apply {
+                                setProperty("ApplicationName", config.applicationName)
+                                DatabaseConfig.driverTimeouts().forEach { (key, value) -> setProperty(key, value) }
+                            },
                             config.user,
                             config.password,
                         ),
@@ -82,6 +102,7 @@ internal object Databases {
                 username = config.user
                 password = config.password
                 poolName = "haul-leader"
+                DatabaseConfig.driverTimeouts().forEach { (key, value) -> addDataSourceProperty(key, value) }
                 maximumPoolSize = LEASE_POOL_SIZE
                 minimumIdle = 1
                 connectionTimeout = config.connectionTimeout.inWholeMilliseconds
@@ -102,12 +123,7 @@ internal object Databases {
                     setProperty("user", config.user)
                     setProperty("password", config.password)
                     setProperty("ApplicationName", "${config.applicationName} bus")
-                    setProperty(
-                        "connectTimeout",
-                        config.connectionTimeout.inWholeSeconds
-                            .coerceAtLeast(1)
-                            .toString(),
-                    )
+                    DatabaseConfig.driverTimeouts().forEach { (key, value) -> setProperty(key, value) }
                     setProperty("tcpKeepAlive", "true")
                 },
             )
