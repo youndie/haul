@@ -31,10 +31,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.nio.file.Files
 import java.util.TreeMap
 import java.util.UUID
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.concurrent.thread
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -180,69 +184,97 @@ class ObservabilityTest {
     fun `a database outage answered 503 to every page files nothing and logs no stack per page`() {
         val katcher = FakeEndpoint(accepted = HttpStatusCode.OK, answer = "{}")
         val marker = marker()
-        unreachablePool().use { pool ->
-            katcher.use {
-                capturingLog(ERROR_ANSWERS_LOG, FAIL_FAST_LOG) { lines ->
-                    testApplication {
-                        application {
-                            haulModule(
-                                pool,
-                                CANVAS_NOW,
-                                commit = "test",
-                                observability = settings(katcher = AgentEndpoint(katcher.url, "test-app-key")),
-                                sagaClock = SAGA_CLOCK,
-                            )
-                            routing { get(BUG) { throw IllegalStateException("unexpected $marker") } }
-                        }
-                        startApplication()
-                        katcher.drain()
-
-                        repeat(PAGES) {
-                            val page = client.get("/ui/home")
-                            assertEquals(HttpStatusCode.ServiceUnavailable, page.status, page.bodyAsText())
-                        }
-                        assertEquals(HttpStatusCode.InternalServerError, client.get(BUG).status)
-
-                        assertNotNull(katcher.awaitBody { "unexpected $marker" in it }, "the 500 was not filed")
-                        val others = katcher.drain().filterNot { "unexpected $marker" in it }
-                        assertTrue(others.isEmpty(), "the outage was filed in katcher: $others")
-
-                        val answered =
-                            lines.filter {
-                                it.loggerName == ERROR_ANSWERS_LOG &&
-                                    "→ 503" in it.formattedMessage
+        HangingUpDatabase().use { database ->
+            unreachablePool(database.port).use { pool ->
+                katcher.use {
+                    capturingLog(ERROR_ANSWERS_LOG, FAIL_FAST_LOG) { lines ->
+                        testApplication {
+                            application {
+                                haulModule(
+                                    pool,
+                                    CANVAS_NOW,
+                                    commit = "test",
+                                    observability = settings(katcher = AgentEndpoint(katcher.url, "test-app-key")),
+                                    sagaClock = SAGA_CLOCK,
+                                )
+                                routing { get(BUG) { throw IllegalStateException("unexpected $marker") } }
                             }
-                        assertEquals(PAGES, answered.size, lines.map { it.formattedMessage }.toString())
-                        answered.forEach {
-                            assertEquals(Level.INFO, it.level, it.formattedMessage)
-                            assertNull(it.throwableProxy, "a 503 was logged with its stack: ${it.formattedMessage}")
+                            startApplication()
+                            katcher.drain()
+
+                            repeat(PAGES) {
+                                val page = client.get("/ui/home")
+                                assertEquals(HttpStatusCode.ServiceUnavailable, page.status, page.bodyAsText())
+                            }
+                            assertEquals(HttpStatusCode.InternalServerError, client.get(BUG).status)
+
+                            assertNotNull(katcher.awaitBody { "unexpected $marker" in it }, "the 500 was not filed")
+                            val others = katcher.drain().filterNot { "unexpected $marker" in it }
+                            assertTrue(others.isEmpty(), "the outage was filed in katcher: $others")
+
+                            val answered =
+                                lines.filter {
+                                    it.loggerName == ERROR_ANSWERS_LOG &&
+                                        "→ 503" in it.formattedMessage
+                                }
+                            assertEquals(PAGES, answered.size, lines.map { it.formattedMessage }.toString())
+                            answered.forEach {
+                                assertEquals(Level.INFO, it.level, it.formattedMessage)
+                                assertNull(it.throwableProxy, "a 503 was logged with its stack: ${it.formattedMessage}")
+                            }
+                            val warnings = lines.filter { it.level == Level.WARN }
+                            assertEquals(1, warnings.size, warnings.map { it.formattedMessage }.toString())
+                            assertEquals(FAIL_FAST_LOG, warnings.single().loggerName)
+                            // The driver's word for an address that hangs up, the cause the warning carries.
+                            assertTrue(
+                                "The connection attempt failed." in warnings.single().formattedMessage,
+                                warnings.single().formattedMessage,
+                            )
+                            val errors = lines.filter { it.level == Level.ERROR }
+                            assertEquals(listOf("unhandled: GET $BUG"), errors.map { it.formattedMessage })
                         }
-                        val warnings = lines.filter { it.level == Level.WARN }
-                        assertEquals(1, warnings.size, warnings.map { it.formattedMessage }.toString())
-                        assertEquals(FAIL_FAST_LOG, warnings.single().loggerName)
-                        assertTrue(
-                            "127.0.0.1:1 refused" in warnings.single().formattedMessage,
-                            warnings.single().formattedMessage,
-                        )
-                        val errors = lines.filter { it.level == Level.ERROR }
-                        assertEquals(listOf("unhandled: GET $BUG"), errors.map { it.formattedMessage })
                     }
                 }
             }
         }
     }
 
-    /** A pool whose database is not there: nothing listens on port 1, and a connection is refused at once. */
-    private fun unreachablePool() =
+    /** A pool whose database is not there: its address at [port] hangs up on every connection. */
+    private fun unreachablePool(port: Int) =
         HikariDataSource(
             HikariConfig().apply {
-                jdbcUrl = "jdbc:postgresql://127.0.0.1:1/haul"
+                jdbcUrl = "jdbc:postgresql://127.0.0.1:$port/haul"
                 driverClassName = "org.postgresql.Driver"
                 connectionTimeout = 250
                 initializationFailTimeout = -1
                 maximumPoolSize = 1
             },
         )
+
+    /**
+     * A database whose address answers and hangs up at once, so the pool's connection fails the same way on every
+     * host (B-183). A closed port does not: Linux refuses it at once, but WSL's mirrored networking lets the attempt
+     * run into the pool's timeout, and the driver names a different cause.
+     */
+    private class HangingUpDatabase : AutoCloseable {
+        private val socket = ServerSocket(0, 0, InetAddress.getLoopbackAddress())
+        val port: Int = socket.localPort
+        private val acceptor =
+            thread(isDaemon = true, name = "hanging-up-database") {
+                while (!socket.isClosed) {
+                    try {
+                        socket.accept().close()
+                    } catch (_: IOException) {
+                        return@thread
+                    }
+                }
+            }
+
+        override fun close() {
+            socket.close()
+            acceptor.join(1_000)
+        }
+    }
 
     private fun marker() =
         UUID
