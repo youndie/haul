@@ -40,7 +40,8 @@ class SilentDatabaseTest {
         val real = PostgresHarness.config(database)
         val address = URI(real.url.removePrefix("jdbc:"))
         Partition(address.host, address.port).use { partition ->
-            val dataSource = Databases.dataSource(real.copy(url = real.url.replace(":${address.port}/", ":${partition.port}/")))
+            val dataSource =
+                Databases.dataSource(real.copy(url = real.url.replace(":${address.port}/", ":${partition.port}/")))
             try {
                 haulTest(dataSource = dataSource) {
                     assertEquals(HttpStatusCode.OK, get("/readyz").status, "the database answers before the partition")
@@ -75,7 +76,10 @@ class SilentDatabaseTest {
             val starting =
                 thread(isDaemon = true, name = "starting-against-silence") {
                     try {
-                        Databases.dataSource(DatabaseConfig("jdbc:postgresql://127.0.0.1:${silent.port}/haul", "haul", "haul")).close()
+                        Databases
+                            .dataSource(
+                                DatabaseConfig("jdbc:postgresql://127.0.0.1:${silent.port}/haul", "haul", "haul"),
+                            ).close()
                     } catch (e: Exception) {
                         failure = e
                     }
@@ -145,7 +149,13 @@ class SilentDatabaseTest {
 
         override fun close() {
             server.close()
-            sockets.forEach { runCatching { it.close() } }
+            sockets.forEach {
+                try {
+                    it.close()
+                } catch (_: IOException) {
+                    // Closed already from its other side.
+                }
+            }
             acceptor.join(1_000)
         }
 
