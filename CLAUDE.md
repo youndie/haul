@@ -65,10 +65,10 @@ test may still cover; the second form is the answer for the pull request. Both n
 baseline is the suite). The report is `server/build/reports/mutation-test/`. A survivor is either a test
 to write or a mutant to explain in the item — an equivalent change, or a line no behaviour depends on.
 
-**A survivor in a value computed once — a top-level or `object` property, a companion's constant set — may be
-false.** kaputt runs a batch of mutants in one JVM, and such a value is computed when its class loads, under
-whichever mutant was active then; the next mutants of the batch never reach it. Re-run with
-`-Pmutation.batchSize=1` before writing a test for it (B-190 found one: `DATABASE_WENT_AWAY`'s `57P01`).
+A value computed when its class loads — a top-level or `object` property, an `object`'s `init` — is mutated in a
+JVM of its own and checked by every test that reaches its file (kaputt 0.1.0.3, youndie/kaputt#1); before that a
+batch reported such a mutant as a survivor falsely (B-190: `DATABASE_WENT_AWAY`'s `57P01`). A value read only from
+another file can still survive unseen; `by lazy` is not treated this way.
 
 B-125 replayed ([B-190](docs/backlog/B-190-mutation-testing-of-the-change.md)): 4 mutants on its changed lines, 42 s with its own test class, 7½
 minutes with the suite; the one survivor of the first form, a parameter's default value its route always
