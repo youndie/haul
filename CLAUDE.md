@@ -46,6 +46,29 @@ image trains its cache against a PostgreSQL of its own (`docker/Dockerfile`). Th
 host's network beside PostgreSQL and shildik, so it needs Docker on Linux
 (`e2e/src/test/kotlin/io/github/youndie/haul/e2e/ComposedStack.kt` says why).
 
+## Mutation testing
+
+`:server:mutationTest` (kaputt, B-190) changes the server's code one small step at a time — a condition
+flipped, a value returned early — and runs the tests against each change. A change no test fails on
+(a *survivor*) is code the tests do not check. It is not part of `check` or CI; it answers the question
+an item asks after its test and its code are written: does that test catch that code?
+
+```bash
+./gradlew :server:mutationTest -Pmutation.tests=CartRoutesTest   # the item's own tests, about a minute
+./gradlew :server:mutationTest                                   # the whole suite, about eight minutes on a Mac
+```
+
+By default it mutates only the lines the branch changed against `origin/main`, uncommitted work included
+(`server/build.gradle.kts`), so fetch first. The first form runs the baseline and every mutant against the
+named test classes only — fast, and a survivor there means *those* tests miss the line, which another
+test may still cover; the second form is the answer for the pull request. Both need Docker (the
+baseline is the suite). The report is `server/build/reports/mutation-test/`. A survivor is either a test
+to write or a mutant to explain in the item — an equivalent change, or a line no behaviour depends on.
+
+B-125 replayed ([B-190](docs/backlog/B-190-mutation-testing-of-the-change.md)): 4 mutants on its changed lines, 42 s with its own test class, 7½
+minutes with the suite; the one survivor of the first form, a parameter's default value its route always
+overrides, the suite kills.
+
 ## Screenshot goldens
 
 Goldens (`composeApp/src/desktopTest/snapshots`) are recorded on Linux, where CI verifies them: the

@@ -15,7 +15,12 @@ pluginManagement {
         // disables it and fails plugins that live elsewhere.
         maven("https://reposilite.kotlin.website/snapshots") {
             name = "wip-snapshots"
-            content { includeGroupByRegex("io\\.github\\.youndie.*") }
+            content {
+                includeGroupByRegex("io\\.github\\.youndie.*")
+                // kaputt's plugin marker (B-190): a marker's group is the plugin id, and the fork kept
+                // the original's id, so its marker is here under `dev.pott.kaputt`.
+                includeGroup("dev.pott.kaputt")
+            }
         }
         gradlePluginPortal()
         mavenCentral()
