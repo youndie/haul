@@ -4,6 +4,7 @@ import io.github.youndie.haul.shell.Frame
 import io.github.youndie.haul.testing.CANVAS_NOW
 import io.github.youndie.haul.testing.SAGA_CLOCK
 import io.github.youndie.haul.testing.SeededDatabase
+import io.github.youndie.haul.testing.stoppingTestApplication
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsBytes
@@ -11,7 +12,6 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
-import io.ktor.server.testing.testApplication
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -29,7 +29,7 @@ class PagePreviewTest {
     private val bundle = File(System.getProperty("haul.clientPage") ?: error("haul.clientPage is not set"))
 
     private fun served(block: suspend HttpClient.() -> Unit) =
-        testApplication {
+        stoppingTestApplication {
             application {
                 haulModule(SeededDatabase.dataSource, CANVAS_NOW, commit = "test", web = bundle, sagaClock = SAGA_CLOCK)
             }
@@ -44,7 +44,7 @@ class PagePreviewTest {
 
     @Test
     fun `robots txt lets every crawler fetch everything`() =
-        testApplication {
+        stoppingTestApplication {
             // Answered by the server itself, bundle or not.
             application { haulModule(SeededDatabase.dataSource, CANVAS_NOW, commit = "test", sagaClock = SAGA_CLOCK) }
             val response = client.get("/robots.txt")

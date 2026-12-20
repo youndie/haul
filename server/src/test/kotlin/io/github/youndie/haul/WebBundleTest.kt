@@ -7,6 +7,7 @@ import io.github.youndie.haul.testing.SAGA_CLOCK
 import io.github.youndie.haul.testing.SeededDatabase
 import io.github.youndie.haul.testing.capturingLog
 import io.github.youndie.haul.testing.rawGet
+import io.github.youndie.haul.testing.stoppingTestApplication
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -24,7 +25,6 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
-import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
@@ -53,7 +53,7 @@ class WebBundleTest {
         }
 
     private fun withBundle(block: suspend HttpClient.() -> Unit) =
-        testApplication {
+        stoppingTestApplication {
             application {
                 haulModule(
                     SeededDatabase.dataSource,

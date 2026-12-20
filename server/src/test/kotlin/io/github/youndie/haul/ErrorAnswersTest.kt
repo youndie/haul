@@ -9,6 +9,7 @@ import io.github.youndie.haul.testing.ERROR_ANSWERS_LOG
 import io.github.youndie.haul.testing.SAGA_CLOCK
 import io.github.youndie.haul.testing.SeededDatabase
 import io.github.youndie.haul.testing.capturingLog
+import io.github.youndie.haul.testing.stoppingTestApplication
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -73,7 +74,7 @@ class ErrorAnswersTest {
 
     @Test
     fun `the assembled application answers an unexpected failure with 500 internal`() =
-        testApplication {
+        stoppingTestApplication {
             application {
                 haulModule(SeededDatabase.dataSource, CANVAS_NOW, commit = "test", sagaClock = SAGA_CLOCK)
                 routing { throwing() }
@@ -169,7 +170,7 @@ class ErrorAnswersTest {
                 },
             )
         unreachable.use {
-            testApplication {
+            stoppingTestApplication {
                 application { haulModule(it, CANVAS_NOW, commit = "test", sagaClock = SAGA_CLOCK) }
                 val response = client.get("/ui/home")
 

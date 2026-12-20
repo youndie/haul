@@ -14,7 +14,7 @@ import io.github.youndie.haul.testing.Ledger
 import io.github.youndie.haul.testing.MAYA
 import io.github.youndie.haul.testing.SAGA_CLOCK
 import io.github.youndie.haul.testing.seededFreshDatabase
-import io.ktor.server.testing.testApplication
+import io.github.youndie.haul.testing.stoppingTestApplication
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -47,7 +47,7 @@ class FulfilmentRunnerTest {
     fun `the application delivers an order by itself when fulfilment runs`() =
         seededFreshDatabase().use { dataSource ->
             lateinit var koin: Koin
-            testApplication {
+            stoppingTestApplication {
                 application {
                     haulModule(dataSource, CANVAS_NOW, commit = "test", sagaClock = SAGA_CLOCK, fulfilment = settings)
                     koin = getKoin()
@@ -81,7 +81,7 @@ class FulfilmentRunnerTest {
     fun `the application takes a Haul Pay plan's payments by itself when fulfilment runs`() =
         seededFreshDatabase().use { dataSource ->
             lateinit var koin: Koin
-            testApplication {
+            stoppingTestApplication {
                 application {
                     haulModule(dataSource, CANVAS_NOW, commit = "test", sagaClock = SAGA_CLOCK, fulfilment = planned)
                     koin = getKoin()
