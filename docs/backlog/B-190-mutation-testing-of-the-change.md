@@ -41,5 +41,12 @@ applied again on the trial branch, `since` at the commit before it:
 The survivor of the last run is `CartCommands.kt:36`, `lineOnly: Boolean = false` made `true`: the route always
 passes `lineOnly`, so `CartRoutesTest` never executes the default, and another test does.
 
+**On main's last change** (#240, B-189: `57P01…57P03` answered as an outage), `-Pmutation.since=origin/main~1
+-Pmutation.tests=ErrorAnswersTest`: 16 mutants, 1 min 42 s, 13 killed and 3 survived, all three in
+`DATABASE_WENT_AWAY`. Two are real — `ErrorAnswersTest` throws only `57P01`, so `57P02` and `57P03` could leave the
+set unnoticed. The third, `57P01` itself, is the test's own case, and with `-Pmutation.batchSize=1` it is killed:
+the set is built once when its file's class loads, inside a batch's shared JVM, before the mutant meant to change
+it is switched on. A defect in kaputt, not in the tests; CLAUDE.md says to re-run such a survivor alone.
+
 - AC: `./gradlew check` is unchanged by the plugin (CI on this branch); `:server:mutationTest` resolves the
   plugin, its compiler plugin and its runtime from the portfolio's repository and finishes on this branch.
