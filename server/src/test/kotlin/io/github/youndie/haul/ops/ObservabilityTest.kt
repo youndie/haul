@@ -11,6 +11,7 @@ import io.github.youndie.haul.testing.SAGA_CLOCK
 import io.github.youndie.haul.testing.SeededDatabase
 import io.github.youndie.haul.testing.capturingLog
 import io.github.youndie.haul.testing.rawGet
+import io.github.youndie.haul.testing.stoppingTestApplication
 import io.github.youndie.katcher.Katcher
 import io.github.youndie.tracy.wire.IngestHeaders
 import io.ktor.client.request.get
@@ -24,7 +25,6 @@ import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
-import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -59,7 +59,7 @@ class ObservabilityTest {
     fun `a warning logged at start-up is shipped to tracy`() {
         val tracy = FakeEndpoint(accepted = HttpStatusCode.Accepted, answer = """{"accepted":1}""")
         tracy.use {
-            testApplication {
+            stoppingTestApplication {
                 application {
                     haulModule(
                         SeededDatabase.dataSource,
@@ -99,7 +99,7 @@ class ObservabilityTest {
                 if (!it.autoCommit) it.commit()
             }
             katcher.use {
-                testApplication {
+                stoppingTestApplication {
                     application {
                         haulModule(
                             dataSource,
@@ -188,7 +188,7 @@ class ObservabilityTest {
             unreachablePool(database.port).use { pool ->
                 katcher.use {
                     capturingLog(ERROR_ANSWERS_LOG, FAIL_FAST_LOG) { lines ->
-                        testApplication {
+                        stoppingTestApplication {
                             application {
                                 haulModule(
                                     pool,

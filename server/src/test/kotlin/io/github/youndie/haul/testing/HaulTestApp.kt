@@ -30,6 +30,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.server.application.Application
 import io.ktor.server.testing.TestApplication
 import io.ktor.test.dispatcher.runTestWithRealTime
 import kotlinx.coroutines.NonCancellable
@@ -75,13 +76,7 @@ internal val CANVAS_NOW: StoreClock = StoreClock { CatalogSeed.NOW.toZonedDateTi
  * opens it, as `HAUL_TEST_CARD_KEY` does on a stand (B-89). Demo shoppers are made only when [demo] says where
  * (`ShildikHarness.demo()`, B-162); the sweep never runs by itself here.
  *
- * **The application is stopped when [block] fails, too** (B-140). Ktor's `testApplication` stops it only after a
- * block that returned: a failed assertion left the application running — its sweeper, its Koin graph — after the
- * test had closed the database under it. The graph is the worse half: the feature modules are shared values whose
- * singles keep what they made until a graph is closed, so the next graph built from them is handed the dead test's
- * repositories, wired to its closed pool, and a test that has nothing wrong fails on «HikariPool-N has been
- * closed» (`PlacementOutageTest` → `PlacementRestartTest` in CI, B-140). Same runner as `testApplication`: real
- * time, its minute, and an uncaught exception in any coroutine still fails the test that is running.
+ * The application is stopped when [block] fails, too: see [stoppingTestApplication].
  */
 internal fun haulTest(
     dataSource: DataSource = SeededDatabase.dataSource,
@@ -93,32 +88,72 @@ internal fun haulTest(
     demo: DemoShopperConfig? = null,
     block: suspend HttpClient.() -> Unit,
 ): TestResult =
+    stoppingTestApplication {
+        application {
+            haulModule(
+                dataSource,
+                clock,
+                commit = "test",
+                photoStore = photoStore,
+                signIn = signIn,
+                sagaClock = sagaClock,
+                testCard = TestCardAccess(testCardKey),
+                demo = demo,
+            )
+        }
+        startApplication()
+        client.block()
+    }
+
+/**
+ * Ktor's `testApplication`, read the same way inside — [StoppingTestApplication.application],
+ * [StoppingTestApplication.client], [StoppingTestApplication.startApplication] — except that **the application is
+ * stopped when [block] fails, too**. Every test that assembles `haulModule` goes through here (B-140, B-186).
+ *
+ * Ktor stops the application only after a block that returned: a failed assertion left it running — its loops, its
+ * Koin graph — after the test had closed the database under it. The graph was B-140's half: the feature modules are
+ * shared values whose singles keep what they made until a graph is closed, so the next graph built from them is
+ * handed the dead test's repositories, wired to its closed pool, and a test that has nothing wrong fails on
+ * «HikariPool-N has been closed» (`PlacementOutageTest` → `PlacementRestartTest` in CI). The loops were B-186's: a
+ * failed `FulfilmentRunnerTest` left its 20 ms fulfilment pass logging that closed pool's stack for as long as the
+ * JVM lived — gigabytes in a mutation run, which goes through every test that covers a mutant in one JVM. Same
+ * runner as `testApplication`: real time, its minute, and an uncaught exception in any coroutine still fails the
+ * test that is running.
+ */
+internal fun stoppingTestApplication(block: suspend StoppingTestApplication.() -> Unit): TestResult =
     runTestWithRealTime {
-        val application =
-            TestApplication {
-                application {
-                    haulModule(
-                        dataSource,
-                        clock,
-                        commit = "test",
-                        photoStore = photoStore,
-                        signIn = signIn,
-                        sagaClock = sagaClock,
-                        testCard = TestCardAccess(testCardKey),
-                        demo = demo,
-                    )
-                }
-            }
+        val test = StoppingTestApplication()
         try {
-            application.start()
-            application.client.block()
+            test.block()
         } catch (failure: Throwable) {
-            val stopping = runCatching { withContext(NonCancellable) { application.stop() } }
+            val stopping = runCatching { withContext(NonCancellable) { test.stop() } }
             stopping.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
         }
-        application.stop()
+        test.stop()
     }
+
+/**
+ * What a [stoppingTestApplication] block configures and talks to. The application is built at the first [client] or
+ * [startApplication], from the [application] modules given before it — as Ktor's builder does.
+ */
+internal class StoppingTestApplication {
+    private val modules = mutableListOf<suspend Application.() -> Unit>()
+    private val built = lazy { TestApplication { modules.forEach { application(it) } } }
+
+    fun application(module: suspend Application.() -> Unit) {
+        check(!built.isInitialized()) { "a module added after the application was built" }
+        modules += module
+    }
+
+    val client: HttpClient get() = built.value.client
+
+    suspend fun startApplication() = built.value.start()
+
+    suspend fun stop() {
+        if (built.isInitialized()) built.value.stop()
+    }
+}
 
 /**
  * A database of its own, migrated and seeded: for a test that writes to the catalog. Without the generated
