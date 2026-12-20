@@ -10,9 +10,14 @@ plugins {
     id("io.github.youndie.sborka.lint")
     application
     alias(libs.plugins.zavarnik)
-    // Mutation testing (B-190). It instruments nothing until `mutationTest` is asked for: `check`, the
-    // distribution and the image are built exactly as without it.
-    alias(libs.plugins.kaputt)
+    // Mutation testing (B-190): kaputt, applied and pinned by sborka's convention. It instruments
+    // nothing until `mutationTest` is asked for: `check`, the distribution and the image are built
+    // exactly as without it. By default it mutates the lines this branch changed against
+    // origin/main, uncommitted work included — the question an item asks of its tests. The whole
+    // server is hours of mutants (the trial took 39 minutes for the cart's domain alone);
+    // `-Pmutation.changedLines=false` asks for every mutant in the files touched,
+    // `-Pmutation.since=<ref>` moves the base. CLAUDE.md, «Mutation testing», says how.
+    id("io.github.youndie.sborka.mutation")
 }
 
 application {
@@ -164,11 +169,3 @@ zavarnik {
     }
 }
 
-// What `mutationTest` checks by default: the lines this branch changed against main, uncommitted work
-// included — the question an item asks of its tests. The whole server is hours of mutants (the trial
-// took 39 minutes for the cart's domain alone); `-Pmutation.changedLines=false` asks for every mutant in
-// the files touched, `-Pmutation.since=<ref>` moves the base. CLAUDE.md, «Mutation testing», says how.
-mutation {
-    since.set("origin/main")
-    changedLinesOnly.set(true)
-}
