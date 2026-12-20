@@ -24,7 +24,8 @@ import kotlin.coroutines.cancellation.CancellationException
  *   that does not decode is one: `/ui/…` and `/api/…` answer it here, a storefront page's address is the page
  *   whatever its query ([PageAtAnyQuery], B-117) — the browser would show this JSON as the page's text.
  *   A line at `info`, not reported: on a public stand they are crawlers' and guests' typos, not defects;
- * - a database that cannot be reached is `unavailable` / `503`: an outage, worth retrying. A line at `info` with its
+ * - a database that cannot be reached, or that ended the connection, is `unavailable` / `503`: an outage, worth
+ *   retrying. A line at `info` with its
  *   cause and no stack, not reported: the outage is said once, at `warn` with its cause, by the pool that met it
  *   (`FailFastDataSource`), and every page it fails would otherwise file the same report;
  * - anything else is `internal` / `500`: a bug, logged at `error` with its stack, reported, and nothing of the
@@ -88,14 +89,21 @@ private fun Throwable.isClientGone(): Boolean = causes().any { it is ClosedWrite
 
 /**
  * Whether no database connection could be had at all, as opposed to a statement that failed: Hikari's
- * «connection is not available» after its timeout, or an SQLSTATE of class `08` (connection exception),
- * however deep it was wrapped.
+ * «connection is not available» after its timeout, an SQLSTATE of class `08` (connection exception), or one of
+ * [DATABASE_WENT_AWAY], however deep it was wrapped.
  */
 private fun Throwable.isDatabaseUnreachable(): Boolean =
-    causes().any {
-        it is SQLTransientConnectionException ||
-            (it is SQLException && it.sqlState?.startsWith("08") == true)
-    }
+    causes().any { it is SQLTransientConnectionException || (it is SQLException && it.sqlState.isOutage()) }
+
+private fun String?.isOutage(): Boolean = this != null && (startsWith("08") || this in DATABASE_WENT_AWAY)
+
+/**
+ * The database ended the connection, not the statement (B-189): shut down (`57P01`, also an operator's
+ * `pg_terminate_backend`), crashed (`57P02`), or still starting (`57P03`). Hikari does not check a connection used
+ * within its last 500 ms, so a stop that fast hands the page a connection the shutdown already terminated, and its
+ * first statement fails with `57P01` — an outage like any other, which answered `500` and was reported as a bug.
+ */
+private val DATABASE_WENT_AWAY = setOf("57P01", "57P02", "57P03")
 
 /** The deepest cause [causes] reaches: what the database or the network said, under the wrappers. */
 private fun Throwable.rootCause(): Throwable = causes().last()
