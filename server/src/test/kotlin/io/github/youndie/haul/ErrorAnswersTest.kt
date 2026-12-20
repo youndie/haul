@@ -136,17 +136,23 @@ class ErrorAnswersTest {
             assertTrue("Connection to 127.0.0.1:1 refused." in line.formattedMessage, line.formattedMessage)
         }
 
-    /** A connection the database shut down, as a pool hands it out after a fast stop (B-189), is the outage. */
+    /**
+     * A connection the database ended is the outage, in each of the states it ends one with (B-189, B-191): shut down,
+     * as a pool hands it out after a fast stop; crashed; still starting up.
+     */
     @Test
-    fun `a connection the database terminated is 503 unavailable, not reported`() =
-        errorAnswersTest { reported, lines ->
-            val response = client.get("/test/connection-terminated")
+    fun `a connection the database terminated is 503 unavailable, not reported`() {
+        for (state in TERMINATED.keys) {
+            errorAnswersTest { reported, lines ->
+                val response = client.get("/test/connection-terminated/$state")
 
-            assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
-            assertEquals(ErrorCode.Unavailable, response.errorBody().code)
-            assertTrue(reported.isEmpty(), "an outage was reported: $reported")
-            assertQuietLine(lines.single(), "503")
+                assertEquals(HttpStatusCode.ServiceUnavailable, response.status, state)
+                assertEquals(ErrorCode.Unavailable, response.errorBody().code, state)
+                assertTrue(reported.isEmpty(), "$state: an outage was reported: $reported")
+                assertQuietLine(lines.single(), "503")
+            }
         }
+    }
 
     /** A statement the database refused is a bug of ours, not an outage: «unavailable» would say «retry». */
     @Test
@@ -304,11 +310,9 @@ class ErrorAnswersTest {
         get("/test/connection-refused") {
             throw RuntimeException("transaction failed", SQLException("Connection to 127.0.0.1:1 refused.", "08001"))
         }
-        get("/test/connection-terminated") {
-            throw RuntimeException(
-                "transaction failed",
-                SQLException("FATAL: terminating connection due to unexpected postmaster exit", "57P01"),
-            )
+        get("/test/connection-terminated/{state}") {
+            val state = call.parameters["state"]!!
+            throw RuntimeException("transaction failed", SQLException(TERMINATED.getValue(state), state))
         }
         get("/test/statement-failed") { throw SQLException("duplicate key value violates unique constraint", "23505") }
         get("/test/timeout") { withTimeout(1) { delay(10_000) } }
@@ -324,5 +328,13 @@ class ErrorAnswersTest {
         const val SECRET = "relation \"haul_secret_table\" does not exist"
 
         val BEAT = 30.milliseconds
+
+        /** What PostgreSQL says when it ends a connection, by SQLSTATE: each must read as the outage. */
+        val TERMINATED =
+            mapOf(
+                "57P01" to "FATAL: terminating connection due to unexpected postmaster exit",
+                "57P02" to "FATAL: terminating connection because of crash of another server process",
+                "57P03" to "FATAL: the database system is starting up",
+            )
     }
 }
