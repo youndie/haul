@@ -105,7 +105,9 @@ internal object PostgresHarness {
 
     /** Its pool is closed, so nothing holds it; `FORCE` all the same, for a connection opened past the pool. */
     private fun drop(name: String) =
-        container.createConnection("").use { it.createStatement().execute("DROP DATABASE IF EXISTS $name WITH (FORCE)") }
+        container.createConnection("").use { connection ->
+            connection.createStatement().execute("DROP DATABASE IF EXISTS $name WITH (FORCE)")
+        }
 
     /** How many of the databases this harness made are still in the container, dropped ones not counted. */
     fun databasesInContainer(): Int =

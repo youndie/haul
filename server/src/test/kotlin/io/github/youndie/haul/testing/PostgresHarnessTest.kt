@@ -12,7 +12,11 @@ class PostgresHarnessTest {
         first.close()
 
         PostgresHarness.freshDatabase().use {
-            assertEquals(withFirst, PostgresHarness.databasesInContainer(), "the closed database is still in the container")
+            assertEquals(
+                withFirst,
+                PostgresHarness.databasesInContainer(),
+                "the closed database is still in the container",
+            )
         }
     }
 }
