@@ -18,6 +18,10 @@ import java.util.concurrent.atomic.AtomicInteger
  * connections for the rest of the suite, and the suite fails once enough have piled up — in whichever test
  * opens the next database, with «sorry, too many clients already» (B-100). [freshDatabase] refuses to open
  * more than [MAX_OPEN] at once and names where the open ones were opened, so a leak fails with its address.
+ *
+ * A database whose pool was closed is dropped at the next [freshDatabase] (B-186's mutation trial, B-188): kept, the
+ * suite's few hundred seeded databases stayed on the container's volume until the JVM ended, and a JVM that runs
+ * the suite many times over — a mutation fork verifying a batch of mutants — grew it past what the host's disk held.
  */
 internal object PostgresHarness {
     private const val IMAGE = "postgres:18-alpine"
@@ -86,12 +90,30 @@ internal object PostgresHarness {
 
     private fun checkNoneLeft() =
         synchronized(open) {
-            open.keys.removeIf { it.isClosed }
+            val closed = open.filterKeys { it.isClosed }
+            closed.forEach { (database, opened) ->
+                open.remove(database)
+                synchronized(urls) { urls.remove(database) }
+                drop(checkNotNull(opened.message))
+            }
             check(open.size < MAX_OPEN) {
                 "${open.size} test databases are open, each holding $POOL_SIZE connections to the end of the " +
                     "suite: a test did not close the one it opened. Opened at:\n" +
                     open.values.joinToString("\n") { "  ${it.message} by ${it.openedBy()}" }
             }
+        }
+
+    /** Its pool is closed, so nothing holds it; `FORCE` all the same, for a connection opened past the pool. */
+    private fun drop(name: String) =
+        container.createConnection("").use { it.createStatement().execute("DROP DATABASE IF EXISTS $name WITH (FORCE)") }
+
+    /** How many of the databases this harness made are still in the container, dropped ones not counted. */
+    fun databasesInContainer(): Int =
+        container.createConnection("").use { connection ->
+            connection
+                .createStatement()
+                .executeQuery("SELECT count(*) FROM pg_database WHERE datname LIKE 'haul\\_%'")
+                .use { result -> result.next().let { result.getInt(1) } }
         }
 
     /** The test sources that asked for the database: the helper, if one did, and what called it. */
