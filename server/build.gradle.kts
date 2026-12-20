@@ -10,6 +10,9 @@ plugins {
     id("io.github.youndie.sborka.lint")
     application
     alias(libs.plugins.zavarnik)
+    // Mutation testing (B-190). It instruments nothing until `mutationTest` is asked for: `check`, the
+    // distribution and the image are built exactly as without it.
+    alias(libs.plugins.kaputt)
 }
 
 application {
@@ -159,4 +162,13 @@ zavarnik {
             get("http://127.0.0.1:8080/ui/cart") { header("X-Haul-Guest", "{{guest}}") }
         }
     }
+}
+
+// What `mutationTest` checks by default: the lines this branch changed against main, uncommitted work
+// included — the question an item asks of its tests. The whole server is hours of mutants (the trial
+// took 39 minutes for the cart's domain alone); `-Pmutation.changedLines=false` asks for every mutant in
+// the files touched, `-Pmutation.since=<ref>` moves the base. CLAUDE.md, «Mutation testing», says how.
+mutation {
+    since.set("origin/main")
+    changedLinesOnly.set(true)
 }
