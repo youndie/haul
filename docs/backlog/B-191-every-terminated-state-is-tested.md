@@ -1,7 +1,7 @@
 ---
 id: B-191
 title: "test(server): every state of a terminated connection is answered 503 under test"
-status: open
+status: done
 priority: P3
 size: XS
 stage: stage-16-mutation
@@ -23,3 +23,8 @@ with every test green.
   state removed from the set by hand turns its case red.
   (`f1a83c5d` is main just before B-189; `batchSize=1` until youndie/kaputt#1 — in a batch, `57P01` itself is
   reported as a survivor, falsely.)
+
+**Done.** The route takes the state, `ErrorAnswersTest` asks it for each of `57P01`, `57P02`, `57P03` with what
+PostgreSQL says for it, and expects `503 unavailable`, nothing reported, one quiet line. The AC run on the Mac:
+16 mutants on the lines changed since `f1a83c5d`, 16 killed in 45 s — all three `DATABASE_WENT_AWAY` strings among
+them; before the test, `57P02` and `57P03` survived the same run (B-190).
