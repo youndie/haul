@@ -136,6 +136,18 @@ class ErrorAnswersTest {
             assertTrue("Connection to 127.0.0.1:1 refused." in line.formattedMessage, line.formattedMessage)
         }
 
+    /** A connection the database shut down, as a pool hands it out after a fast stop (B-189), is the outage. */
+    @Test
+    fun `a connection the database terminated is 503 unavailable, not reported`() =
+        errorAnswersTest { reported, lines ->
+            val response = client.get("/test/connection-terminated")
+
+            assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
+            assertEquals(ErrorCode.Unavailable, response.errorBody().code)
+            assertTrue(reported.isEmpty(), "an outage was reported: $reported")
+            assertQuietLine(lines.single(), "503")
+        }
+
     /** A statement the database refused is a bug of ours, not an outage: «unavailable» would say «retry». */
     @Test
     fun `a failed statement is 500 internal, not unavailable`() =
@@ -291,6 +303,12 @@ class ErrorAnswersTest {
         }
         get("/test/connection-refused") {
             throw RuntimeException("transaction failed", SQLException("Connection to 127.0.0.1:1 refused.", "08001"))
+        }
+        get("/test/connection-terminated") {
+            throw RuntimeException(
+                "transaction failed",
+                SQLException("FATAL: terminating connection due to unexpected postmaster exit", "57P01"),
+            )
         }
         get("/test/statement-failed") { throw SQLException("duplicate key value violates unique constraint", "23505") }
         get("/test/timeout") { withTimeout(1) { delay(10_000) } }
