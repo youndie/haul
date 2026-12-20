@@ -54,7 +54,7 @@ A stage is a field on the item, not a directory.
 | [B-187](docs/backlog/B-187-the-login-timeout-on-a-busy-runner.md) `[ ]` | fix(server): the driver's login timeout leaves room for a busy runner | P2 | S | - |
 | [B-156](docs/backlog/B-156-walk-the-selection-on-a-phone.md) `[ ]` | chore: walk the selection and its toolbar on a phone | P3 | S | B-155 |
 
-## Closed (185)
+## Closed (186)
 
 **Skeleton**
 
@@ -288,6 +288,7 @@ A stage is a field on the item, not a directory.
 - [B-184](docs/backlog/B-184-a-database-that-never-answers.md) `[x]` - fix(server): a database that never answers fails the start within seconds
 - [B-185](docs/backlog/B-185-the-live-feed-bound-on-a-slow-host.md) `[x]` - test(server): the live feed's read bound counts from the moves' own span
 - [B-186](docs/backlog/B-186-a-failed-test-stops-its-application.md) `[x]` - test(server): a test that fails stops the application it assembled
+- [B-188](docs/backlog/B-188-closed-test-databases-are-dropped.md) `[x]` - test(server): a test database is dropped once its pool is closed
 
 <!-- END INDEX -->
 
