@@ -17,9 +17,6 @@ pluginManagement {
             name = "wip-snapshots"
             content {
                 includeGroupByRegex("io\\.github\\.youndie.*")
-                // kaputt's plugin marker (B-190): a marker's group is the plugin id, and the fork kept
-                // the original's id, so its marker is here under `dev.pott.kaputt`.
-                includeGroup("dev.pott.kaputt")
             }
         }
         gradlePluginPortal()
@@ -32,7 +29,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
     // Repositories with their content filters, the shared `wip` catalog (Kotlin, Compose
     // Multiplatform, Ktor, Koin), and the check that `.editorconfig` is the portfolio's.
-    id("io.github.youndie.sborka.settings") version "0.5.0.142"
+    id("io.github.youndie.sborka.settings") version "0.5.0.148"
 }
 
 // The contract both halves read: the Haul components on the wire, routes, error codes.

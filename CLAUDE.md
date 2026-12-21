@@ -59,7 +59,7 @@ an item asks after its test and its code are written: does that test catch that 
 ```
 
 By default it mutates only the lines the branch changed against `origin/main`, uncommitted work included
-(`server/build.gradle.kts`), so fetch first. The first form runs the baseline and every mutant against the
+(sborka's `sborka.mutation` convention, which also pins kaputt's version), so fetch first. The first form runs the baseline and every mutant against the
 named test classes only — fast, and a survivor there means *those* tests miss the line, which another
 test may still cover; the second form is the answer for the pull request. Both need Docker (the
 baseline is the suite). The report is `server/build/reports/mutation-test/`. A survivor is either a test
