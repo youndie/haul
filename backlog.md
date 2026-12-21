@@ -47,12 +47,13 @@ A stage is a field on the item, not a directory.
 
 <!-- BEGIN INDEX -->
 
-## Open (2)
+## Open (3)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-187](docs/backlog/B-187-the-login-timeout-on-a-busy-runner.md) `[ ]` | fix(server): the driver's login timeout leaves room for a busy runner | P2 | S | - |
 | [B-156](docs/backlog/B-156-walk-the-selection-on-a-phone.md) `[ ]` | chore: walk the selection and its toolbar on a phone | P3 | S | B-155 |
+| [B-192](docs/backlog/B-192-every-connection-is-bounded-under-test.md) `[ ]` | test(server): every connection the server opens is bounded under test, not only the requests' pool | P3 | S | - |
 
 ## Closed (189)
 
