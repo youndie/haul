@@ -136,7 +136,7 @@ shildik:
   # The hook that creates the realm, the client and the people: a Python script (files/) on the
   # interpreter's own image, because the provider's image is one binary on `scratch`, with no shell.
   bootstrap:
-    image: python:3.13.16-alpine3.24
+    image: python:3.15.3-alpine3.24
 
 # Synthetic shoppers (B-31): a pod that walks the storefront's whole path — browse, add, sign in, check
 # out, receive, return — one walk every `interval`, so the stand has orders and sagas for tracy and metrik
