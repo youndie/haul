@@ -58,7 +58,7 @@ server:
 
 # The database: one pod with one volume, inside the release (templates/postgres.yaml).
 postgres:
-  image: postgres:18-alpine
+  image: postgres:19-alpine
   user: haul
   database: haul
   # Required. Passed with --set-literal from where the deploy keeps its secrets, never written into a
